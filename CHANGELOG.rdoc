@@ -1,0 +1,6 @@
+=== 0.1.0 (2026-07-12)
+
+* Initial Public Release.
+
+This version is based on the CRuby pledge gem v1.3.0 (2022-12-19)
+52c1cd3cda64f19749d96ef3479470f5fdec4da0.

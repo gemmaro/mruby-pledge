@@ -1,30 +1,36 @@
-require "rake/clean"
+MRUBY_CONFIG=File.expand_path(ENV["MRUBY_CONFIG"] || ".github_actions_build_config.rb")
+MRUBY_VERSION=ENV["MRUBY_VERSION"] || "4.0.0"
 
-CLEAN.include %w'lib/*.so tmp coverage'
-
-desc "Build the gem"
-task :package do
-  sh %{gem build pledge.gemspec}
+file :mruby do
+  sh "git clone --depth=1 https://github.com/mruby/mruby.git"
+  if MRUBY_VERSION != 'master'
+    Dir.chdir 'mruby' do
+      sh "git fetch --tags"
+      rev = %x{git rev-parse #{MRUBY_VERSION}}
+      sh "git checkout #{rev}"
+    end
+  end
 end
 
-desc "Run specs"
-task :spec => :compile do
-  sh %{#{FileUtils::RUBY} #{"-w" if RUBY_VERSION >= '3'} #{'-W:strict_unused_block' if RUBY_VERSION >= '3.4'} spec/pledge_spec.rb}
+desc "compile binary"
+task :compile => :mruby do
+  sh "cd mruby && rake all MRUBY_CONFIG=#{MRUBY_CONFIG}"
 end
 
-desc "Run specs"
-task :default => :spec
-
-desc "Run specs with coverage"
-task :spec_cov => [:compile] do
-  ruby = ENV['RUBY'] ||= FileUtils::RUBY 
-  ENV['COVERAGE'] = '1'
-  FileUtils.rm_rf('coverage')
-  sh %{#{ruby} spec/unveil_spec.rb}
+desc "test"
+task :test => :compile do
+  sh "./test/run"
 end
 
-begin
-  require 'rake/extensiontask'
-  Rake::ExtensionTask.new('pledge')
-rescue LoadError
+desc "cleanup"
+task :clean do
+  exit 0 unless File.directory?('mruby')
+  sh "cd mruby && rake deep_clean"
 end
+
+desc "generate API doc"
+task :doc do
+  sh "LANG=en_US.UTF-8 rdoc --exclude='mruby/|Rakefile|compile_flags.txt|mrbgem.rake|mruby-pledge.gem' --main=README.rdoc"
+end
+
+task :default => :compile

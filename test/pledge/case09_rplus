@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+./mruby/bin/mruby "$1"
+
+if [ -f test/_test ]
+then
+    rm test/_test
+else
+    echo "[error] why dummy file disappear??"
+    exit 1
+fi

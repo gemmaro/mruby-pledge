@@ -1,0 +1,7 @@
+name: mruby-pledge
+description: Pledge class
+author: gemmaro
+website: https://github.com/gemmaro/mruby-pledge
+protocol: git
+repository: https://github.com/gemmaro/mruby-pledge.git
+license: MIT

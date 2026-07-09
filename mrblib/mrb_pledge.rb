@@ -1,6 +1,24 @@
-# frozen-string-literal: true
-
-require_relative 'pledge'
+#--
+# Copyright (c) 2016-2026 Jeremy Evans and contributors
+# Copyright (c) 2026      gemmaro
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to
+# deal in the Software without restriction, including without limitation the
+# rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+# sell copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+# THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+# IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+#++
 
 module Pledge
   # Limit access to the file system using unveil(2).  +paths+ should be a hash
@@ -15,17 +33,12 @@ module Pledge
   #
   # You can use the empty string as permissions if you want to allow no access
   # to the given path, even if you have granted some access to a folder above
-  # the given folder.  You can use a value of +:gem+ to allow read access to
-  # the directory for the gem specified by the key.
+  # the given folder.
   #
   # If called with an empty hash, adds an unveil of +/+ with no permissions,
   # which denies all access to the file system if +unveil_without_lock+
   # was not called previously.
   def unveil(paths)
-    # :nocov:
-    raise NotImplementedError, "unveil not supported" unless Pledge.respond_to?(:_unveil, true)
-    # :nocov:
-
     if paths.empty?
       paths = {'/'=>''}
     end
@@ -36,10 +49,6 @@ module Pledge
 
   # Same as unveil, but allows for future calls to unveil or unveil_without_lock.
   def unveil_without_lock(paths)
-    # :nocov:
-    raise NotImplementedError, "unveil not supported" unless Pledge.respond_to?(:_unveil, true)
-    # :nocov:
-
     paths = Hash[paths]
 
     paths.to_a.each do |path, perm|
@@ -48,13 +57,6 @@ module Pledge
       end
 
       case perm
-      when :gem
-        unless spec = Gem.loaded_specs[path]
-          raise UnveilError, "cannot unveil gem #{path} as it is not loaded"
-        end
-
-        paths.delete(path)
-        paths[spec.full_gem_path] = 'r'
       when String
         # nothing to do
       else
@@ -68,4 +70,13 @@ module Pledge
 
     nil
   end
+
+  extend Pledge
+
+  ##
+  # :method: pledge
+  # :call-seq:
+  #   pledge (promise, execpromise = nil)
+  #
+  # +promise+ and +execpromise+ can be string or nil.
 end

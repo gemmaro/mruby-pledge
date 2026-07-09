@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+for perm in rwxc rwx rwc rxc rx rw rc
+do
+    ./mruby/bin/mruby "$1" $perm
+done

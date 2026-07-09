@@ -1,9 +1,8 @@
 = pledge
 
-pledge exposes OpenBSD's pledge(2) and unveil(2) system
-calls to ruby. pledge(2) allows a program to restrict the
-types of operations the program can do, and unveil(2)
-restricts access to the file system.
+pledge exposes OpenBSD's pledge(2) and unveil(2) system calls to
+mruby. pledge(2) allows a program to restrict the types of operations
+the program can do, and unveil(2) restricts access to the file system.
 
 Unlike other similar systems, pledge and unveil are
 designed for programs that need to use a wide variety of
@@ -11,18 +10,18 @@ operations and file access on initialization, but
 a fewer number after initialization (when user input will
 be accepted).
 
+Please note that this is a mruby port of the CRuby pledge gem.  This
+mgem does not support <tt>:gem</tt> for the unveil method.  The most
+of the rest should work as the original.
+
 == pledge
 
-First, you need to require the library
-
-  require 'pledge'
-
-Then you can use +Pledge.pledge+ as the interface to the pledge(2)
-system call.  You pass +Pledge.pledge+ a string containing tokens
-for the operations you would like to allow (called promises).
-For example, if you want to give the process the ability to read
-from the file system, but not write to the file system or
-allow network access:
+First, you need to add this mgem to your build config.  Then you can
+use +Pledge.pledge+ as the interface to the pledge(2) system call.
+You pass +Pledge.pledge+ a string containing tokens for the operations
+you would like to allow (called promises).  For example, if you want
+to give the process the ability to read from the file system, but not
+write to the file system or allow network access:
 
   Pledge.pledge("rpath")
 
@@ -63,14 +62,11 @@ the execpromises (as you can execute non-ruby programs).
 
 == unveil
 
-First, you need to require the library
-
-  require 'unveil'
-
-Then you can use +Pledge.unveil+ as the interface to the unveil(2)
-system call.  You pass +Pledge.unveil+ a hash of paths and permissions,
-for those paths, and it calls unveil(2) with the path and permissions
-for each entry.
+First, you need to add this mgem to your build config.  Then you can
+use +Pledge.unveil+ as the interface to the unveil(2) system call.
+You pass +Pledge.unveil+ a hash of paths and permissions, for those
+paths, and it calls unveil(2) with the path and permissions for each
+entry.
 
 The permissions should be a string with the following characters:
 
@@ -81,8 +77,7 @@ c :: Allow create access for new files and directories
 
 You can use the empty string as permissions if you want to allow no access
 to the given path, even if you have granted some access to a folder above
-the given folder.  You can use a value of +:gem+ to allow read access to
-the directory for the gem specified by the key.
+the given folder.
 
 +Pledge.unveil+ locks the file system access to the specified paths. If
 you want to specify which paths to allow in multiple places in your
@@ -100,51 +95,32 @@ Example:
     '/home/foo/bar/data' => 'rwc',
     '/bin' => 'x',
     '/home/foo/bar/secret' => '',
-    'rack' => :gem
   )
-
-The value of :gem is mostly needed if the gem uses autoload or
-other forms of runtime requires.  This allows read access to
-all files in the gem's folder, not just the gem's require paths,
-so it works correctly for gems that access data (e.g. templates)
-outside of the gem's require paths.
 
 If you plan to use pledge and unveil together, you should
 unveil before pledging, unless you use the +unveil+
 promise when pledging.
 
-=== Issues with unveil and File.realpath
-
-+Pledge.unveil+ does not work with +File.realpath+ on Ruby <2.7.
-The Ruby ports officially supported by OpenBSD have had support to
-allow them to work together backported, as long as you are running
-OpenBSD 6.6+ (or 6.5-current after July 2019).  As +require+ uses
-+File.realpath+, this means in most cases where you would want to
-use the +:gem+ support, it will not actually work correctly unless
-you are using Ruby 2.7+ or an OpenBSD package with the backported
-support.
-
 == Reporting issues/bugs
 
-This library uses GitHub Issues for tracking issues/bugs:
+This library uses Codeberg Issues for tracking issues/bugs:
 
-  https://github.com/jeremyevans/ruby-pledge/issues
+  https://codeberg.org/gemmaro/mruby-pledge/issues
 
 == Contributing
 
-The source code is on GitHub:
+The source code is on Codeberg:
 
-  https://github.com/jeremyevans/ruby-pledge
+  https://github.com/gemmaro/mruby-pledge
 
 To get a copy:
 
-  git clone git://github.com/jeremyevans/ruby-pledge.git
+  git clone https://github.com/gemmaro/mruby-pledge.git
 
 == Requirements
 
 * OpenBSD 5.9+ (6.4+ for unveil, but 6.6+ recommended)
-* ruby 1.8.7+
-* rake-compiler (if compiling)
+* mruby 4.0.0+ (older versions might work as well, but is not tested)
 
 == Compiling
 
@@ -152,13 +128,42 @@ To build the library from a git checkout, use the compile task.
 
   rake compile
 
-== Running the specs
+== Running the tests
 
-The rake spec task runs the specs.  This is also the default rake
-task.  This will compile the library if not already compiled. 
+The rake test task runs the tests.  This will compile the library if
+not already compiled.
 
-  rake
+  rake test
+
+== Acknowledgements
+
+This mgem is based on the {CRuby pledge
+gem}[https://github.com/jeremyevans/ruby-pledge] created by Jeremy
+Evans.  The main implementation <tt>src/mrb_pledge.c</tt> and test
+files (and others) refer to the original source files.
 
 == Author
 
-Jeremy Evans <code@jeremyevans.net>
+gemmaro <gemmaro.dev@gmail.com>
+
+== License
+
+  Copyright (c) 2016-2026 Jeremy Evans and contributors
+  Copyright (c) 2026      gemmaro
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to
+  deal in the Software without restriction, including without limitation the
+  rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+  sell copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+  THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+  IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+  CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

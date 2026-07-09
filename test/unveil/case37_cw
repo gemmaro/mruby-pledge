@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+./mruby/bin/mruby "$1"
+test "$(cat test/_new)" = 1
+rm test/_new

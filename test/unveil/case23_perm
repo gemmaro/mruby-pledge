@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+for perm in wxc wx wc xc x w c
+do
+    ./mruby/bin/mruby "$1" $perm
+done

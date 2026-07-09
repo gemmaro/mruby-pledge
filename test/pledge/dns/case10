@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+if ./mruby/bin/mruby "$1"
+then
+    echo "[error] expected to fail"
+    exit 1
+fi
+
+if [ -f mruby.core ]
+then
+    rm mruby.core
+else
+    echo "[error] no coredump file"
+    exit 1
+fi

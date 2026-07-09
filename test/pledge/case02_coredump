@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+if ./mruby/bin/mruby "$1"
+then
+    echo "[error] expected to fail"
+fi
+
+if [ -f mruby.core ]
+then
+    rm mruby.core
+else
+    echo "[error] mruby.core not found"
+    exit 1
+fi

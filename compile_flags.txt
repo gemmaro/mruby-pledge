@@ -1,0 +1,2 @@
+-Imruby/build/host/include
+-Wall -Wextra

@@ -13,16 +13,33 @@ jobs:
   test:
     runs-on: ubuntu-latest
     name: 3.4
+    strategy:
+      matrix:
+        mruby-version: ['4.0.0']
     steps:
     - uses: actions/checkout@v6
+
+    - name: Cache mruby
+      uses: actions/cache@v5
+      id: cache-mruby
+      with:
+        path: mruby
+        key: mruby-${{ matrix.mruby-version }}
+    - name: Download mruby
+      if: steps.cache-mruby.outputs.cache-hit != 'true'
+      run: |
+        curl -fsSL "https://github.com/mruby/mruby/archive/refs/tags/${{ matrix.mruby-version }}.tar.gz" \
+          | tar xz
+        mv "mruby-${{ matrix.mruby-version }}" mruby
+
     - name: OpenBSD Test
       id: test
       uses: vmactions/openbsd-vm@v1
       with:
         release: 7.8
         prepare: |
-          pkg_add ruby%3.4
-          gem34 install -N rake-compiler minitest-global_expectations
+          pkg_add ruby%4.0
         run: |
           ftp -o - https://cdn.openbsd.org/pub/OpenBSD/7.8/amd64/comp78.tgz | tar zxpf - -C /
-          rake34
+          export MRUBY_CONFIG="$PWD/.github_actions_build_config.rb"
+          rake40 --directory "$PWD/mruby" all test
